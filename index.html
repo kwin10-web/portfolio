@@ -8,7 +8,7 @@
 <style>
   :root { --ink: #1d1b18; --muted: #6f675c; --paper: #f3efe8; --card: #fffdf9; --accent: #b5532d; --line: rgba(0,0,0,.08); }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 40px 20px 60px; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 40px 20px 90px; }
   main { width: min(820px, 100%); margin: 0 auto; }
   a { color: var(--accent); }
   .back { font-size: 14px; text-decoration: none; color: var(--muted); }
@@ -22,77 +22,235 @@
   section { background: var(--card); border-radius: 18px; padding: 20px 22px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
   section + section { margin-top: 18px; }
   h2 { font: 700 12px system-ui, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
-  .item { display: grid; grid-template-columns: 112px 1fr; gap: 4px 14px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .item { display: grid; grid-template-columns: 112px 1fr; gap: 4px 14px; padding: 10px 0; border-top: 1px solid var(--line); position: relative; }
   .item:first-of-type { border-top: 0; padding-top: 0; }
   .when { color: var(--muted); font-size: 14px; padding-top: 1px; }
   .what b { display: block; font-size: 16px; }
-  .what span { color: var(--muted); font-size: 14px; }
+  .what span { color: var(--muted); font-size: 14px; display: block; }
   @media (max-width: 480px) { .item { grid-template-columns: 1fr; } }
+  .skills { display: flex; flex-direction: column; gap: 9px; }
+  .sk { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 10px; font-size: 15px; position: relative; }
+  .sk .bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: rgba(0,0,0,.07); overflow: hidden; }
+  .sk .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+  .sk .lv { font-size: 12px; color: var(--muted); }
+  .dots { display: inline-flex; gap: 3px; }
+  body.edit .sk { grid-template-columns: 1fr auto auto; }
+  .sk .rowctl, dd .rowctl { position: static; }
+  body.edit dd { display: flex; justify-content: space-between; gap: 8px; }
+  .dots button { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--accent); background: transparent; padding: 0; cursor: pointer; }
+  .dots button.on { background: var(--accent); }
   ul.tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  ul.tags li { background: rgba(0,0,0,.05); border-radius: 99px; padding: 4px 11px; font-size: 14px; }
+  ul.tags li { background: rgba(0,0,0,.05); border-radius: 99px; padding: 4px 11px; font-size: 14px; position: relative; }
   dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 15px; }
   dt { color: var(--muted); }
   dd { margin: 0; }
+  .txt { margin: 0; }
   footer { margin-top: 28px; text-align: center; color: var(--muted); font-size: 13px; }
-  @media print { body { background: #fff; padding: 0; } section { box-shadow: none; border: 1px solid var(--line); } .back, .contact { display: none; } }
+
+  /* bewerken (enkel op je eigen toestellen) */
+  .pen { position: fixed; right: 18px; bottom: 18px; width: 52px; height: 52px; border-radius: 18px; border: 0; background: var(--ink); color: #fff; font-size: 22px; cursor: pointer; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  body.edit [data-e] { outline: 1px dashed rgba(181,83,45,.5); outline-offset: 2px; border-radius: 4px; min-width: 2ch; display: inline-block; cursor: text; }
+  body.edit [data-e]:focus { outline: 2px solid var(--accent); background: #fff; }
+  body.edit .what [data-e], body.edit header [data-e] { display: block; width: fit-content; max-width: 100%; }
+  body.edit .what span[data-e] { margin-top: 4px; }
+  body.edit .item { padding-right: 64px; }
+  .ctl { display: none; }
+  body.edit .ctl { display: inline-flex; gap: 3px; }
+  .rowctl { position: absolute; right: -6px; top: 6px; }
+  .ctl button, .add { border: 0; background: rgba(0,0,0,.06); border-radius: 7px; font: 600 12px system-ui, sans-serif; padding: 3px 7px; cursor: pointer; color: var(--ink); }
+  .ctl button.x { background: rgba(181,69,45,.12); color: #b5452d; }
+  .add { display: none; margin-top: 10px; border: 1px dashed rgba(0,0,0,.2); background: transparent; padding: 6px 10px; }
+  body.edit .add { display: inline-block; }
+  .ebar { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 16px; padding: 8px; display: none; gap: 8px; align-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.3); z-index: 10; font-size: 14px; }
+  body.edit .ebar { display: flex; }
+  body.edit .pen { display: none; }
+  .ebar button { border: 0; border-radius: 11px; padding: 9px 14px; font: 600 14px system-ui, sans-serif; cursor: pointer; }
+  .ebar .save { background: #fff; color: var(--ink); }
+  .ebar .cancel { background: rgba(255,255,255,.12); color: #fff; }
+  .ebar span { padding: 0 6px; color: rgba(255,255,255,.7); }
+  .gate { position: fixed; inset: 0; background: rgba(29,27,24,.92); display: grid; place-items: center; z-index: 20; color: #fff; }
+  .gate form { width: min(320px, 90vw); display: flex; flex-direction: column; gap: 10px; text-align: center; }
+  .gate input { border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08); color: #fff; border-radius: 12px; padding: 12px; font: 16px system-ui; text-align: center; }
+  .gate button { border: 0; border-radius: 12px; padding: 12px; font: 600 15px system-ui; background: #fff; color: var(--ink); cursor: pointer; }
+  .gate p { margin: 0; color: #ffb4a6; min-height: 1.2em; font-size: 14px; }
+  @media print { body { background: #fff; padding: 0; } section { box-shadow: none; border: 1px solid var(--line); } .back, .contact, .pen, .ebar { display: none !important; } }
 </style>
 </head>
 <body>
-<main>
-  <a class="back" href="/">← kwintendiddens.be</a>
-  <header>
-    <div>
-      <h1>Kwinten Diddens</h1>
-      <p class="role">3D-ontwikkelaar · BIM-tekenaar</p>
-    </div>
-    <div class="contact"><a id="mail" href="#">Contact</a></div>
-  </header>
-
-  <div class="grid">
-    <div>
-      <section>
-        <h2>Werkervaring</h2>
-        <div class="item"><div class="when">2022 – heden</div><div class="what"><b>3D-ontwikkelaar</b><span>Scanbie · leert er ook BIM-tekenen</span></div></div>
-        <div class="item"><div class="when">feb – apr 2021</div><div class="what"><b>Stage</b><span>SENS Architecten</span></div></div>
-        <div class="item"><div class="when">2015 – 2018</div><div class="what"><b>Studentenjob</b><span>HUBO Reet</span></div></div>
-        <div class="item"><div class="when">2014 – 2022</div><div class="what"><b>Studentenjob</b><span>Dagbladhandel De Griffel</span></div></div>
-      </section>
-      <section>
-        <h2>Opleiding</h2>
-        <div class="item"><div class="when">2021 – 2022</div><div class="what"><b>Postgraduaat PG21</b><span>Thomas More Mechelen</span></div></div>
-        <div class="item"><div class="when">2018 – 2021</div><div class="what"><b>Bachelor Interieurvormgeving</b><span>Thomas More Mechelen · met onderscheiding</span></div></div>
-        <div class="item"><div class="when">2016 – 2018</div><div class="what"><b>Bouwkunde</b><span>TSM Mechelen · diploma secundair onderwijs</span></div></div>
-        <div class="item"><div class="when">2011 – 2016</div><div class="what"><b>Elektromechanica</b><span>PTS Boom</span></div></div>
-      </section>
-    </div>
-    <div>
-      <section>
-        <h2>Software</h2>
-        <ul class="tags">
-          <li>Revit</li><li>AutoCAD</li><li>Blender</li><li>SketchUp</li><li>Vectorworks</li>
-          <li>InDesign</li><li>Photoshop</li><li>Illustrator</li><li>Word · Excel · PowerPoint</li>
-        </ul>
-      </section>
-      <section>
-        <h2>Talen</h2>
-        <dl><dt>Nederlands</dt><dd>moedertaal</dd><dt>Engels</dt><dd>C1 (Advanced English)</dd><dt>Frans</dt><dd>basis</dd></dl>
-      </section>
-      <section>
-        <h2>Eigenschappen</h2>
-        <ul class="tags"><li>zorgvuldig</li><li>gestructureerd</li><li>flexibel</li><li>geduldig</li><li>digitale duizendpoot</li><li>zelfstandig én in team</li></ul>
-      </section>
-      <section>
-        <h2>Vervoer</h2>
-        <p style="margin:0">Rijbewijs B en AM, eigen wagen.</p>
-      </section>
-    </div>
-  </div>
-  <footer>Portfolio volgt binnenkort.</footer>
-</main>
+<main id="cv"></main>
+<button class="pen" id="pen" title="CV aanpassen" hidden>✎</button>
+<div class="ebar"><span id="estat">Aanpassen</span><button class="cancel" id="ecancel">Annuleren</button><button class="save" id="esave">Bewaren</button></div>
 <script>
-  // e-mailadres pas in de pagina zetten als iemand kijkt (minder spam van robots)
-  const u = 'kwintendiddens.1', d = 'gmail.com', m = document.getElementById('mail');
-  m.href = 'mailto:' + u + '@' + d; m.title = u + '@' + d;
+'use strict';
+// Waar je cv staat: data/cv.json in je Drive, via je Google-script. Lezen mag iedereen, bewaren enkel met je scriptlink.
+const CV_SCRIPT = 'https://script.google.com/macros/s/AKfycbz_k-bMwJWwr6hI6giD4rcg8EvjREuOKOBrzmjPxM8uNJtPY6Lsg__wafgpPfYJORfv/exec';
+const STD = {
+  naam: 'Kwinten Diddens', rol: '3D-ontwikkelaar · BIM-tekenaar',
+  werk: [
+    { when: '2022 – heden', title: '3D-ontwikkelaar', sub: 'Scanbie · leert er ook BIM-tekenen' },
+    { when: 'feb – apr 2021', title: 'Stage', sub: 'SENS Architecten' },
+    { when: '2015 – 2018', title: 'Studentenjob', sub: 'HUBO Reet' },
+    { when: '2014 – 2022', title: 'Studentenjob', sub: 'Dagbladhandel De Griffel' },
+  ],
+  opleiding: [
+    { when: '2021 – 2022', title: 'Postgraduaat PG21 · projectmanagement', sub: 'Thomas More Mechelen' },
+    { when: '2018 – 2021', title: 'Interieurvormgever (bachelor)', sub: 'Thomas More Mechelen · met onderscheiding' },
+    { when: '2016 – 2018', title: 'Bouwkunde', sub: 'TSM Mechelen · diploma secundair onderwijs' },
+    { when: '2011 – 2016', title: 'Elektromechanica', sub: 'PTS Boom' },
+  ],
+  software: ['Revit', 'AutoCAD', 'Blender', 'SketchUp', 'Vectorworks', 'InDesign', 'Photoshop', 'Illustrator', 'Word · Excel · PowerPoint'].map(n => ({ n, lvl: 0 })),
+  talen: [{ n: 'Nederlands', v: 'moedertaal' }, { n: 'Engels', v: 'C1 (Advanced English)' }, { n: 'Frans', v: 'basis' }],
+  eigenschappen: ['zorgvuldig', 'gestructureerd', 'flexibel', 'geduldig', 'digitale duizendpoot', 'zelfstandig én in team'],
+  vervoer: 'Rijbewijs B en AM, eigen wagen.',
+  voet: 'Portfolio volgt binnenkort.',
+};
+const LV = ['', 'basis', 'redelijk', 'goed', 'zeer goed', 'expert'];
+let CV = load(), EDIT = false, BACKUP = null;
+function load() { try { const c = JSON.parse(localStorage.getItem('cv-cache')); if (c && c.naam) return c; } catch {} return JSON.parse(JSON.stringify(STD)); }
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+// een stukje tekst dat je kan aanpassen (enkel in bewerkmodus)
+function ed(tag, cls, obj, key, ph) {
+  const e = el(tag, cls, obj[key] || '');
+  e.dataset.e = ph || key;
+  if (EDIT) { e.contentEditable = 'plaintext-only'; if (e.contentEditable !== 'plaintext-only') e.contentEditable = 'true'; e.oninput = () => { obj[key] = e.textContent.trim(); }; e.onkeydown = k => { if (k.key === 'Enter') { k.preventDefault(); e.blur(); } }; }
+  return e;
+}
+function ctl(list, i) {   // ↑ en ✕ bij een regel
+  const c = el('span', 'ctl rowctl');
+  const up = el('button', null, '↑'); up.type = 'button'; up.title = 'Hoger'; up.disabled = !i; up.onclick = () => { list.splice(i - 1, 0, list.splice(i, 1)[0]); draw(); };
+  const x = el('button', 'x', '✕'); x.type = 'button'; x.title = 'Weg'; x.onclick = () => { list.splice(i, 1); draw(); };
+  c.append(up, x); return c;
+}
+function add(label, f) { const b = el('button', 'add', label); b.type = 'button'; b.onclick = () => { f(); draw(); const all = document.querySelectorAll('[data-e]'); }; return b; }
+function draw() {
+  const m = document.getElementById('cv'); m.innerHTML = '';
+  const back = el('a', 'back', '← kwintendiddens.be'); back.href = '/';
+  const h = el('header'), hl = el('div');
+  hl.append(ed('h1', null, CV, 'naam'), ed('p', 'role', CV, 'rol'));
+  const ct = el('div', 'contact'), mail = el('a', null, 'Contact');
+  const u = 'kwintendiddens.1', d = 'gmail.com'; mail.href = 'mailto:' + u + '@' + d; mail.title = u + '@' + d;
+  ct.append(mail); h.append(hl, ct);
+  const grid = el('div', 'grid'), L = el('div'), R = el('div');
+  const tijdlijn = (titel, lijst) => {
+    const s = el('section'); s.append(el('h2', null, titel));
+    lijst.forEach((it, i) => {
+      const r = el('div', 'item'), w = el('div', 'what');
+      w.append(ed('b', null, it, 'title', 'titel'), ed('span', null, it, 'sub', 'waar'));
+      r.append(ed('div', 'when', it, 'when', 'wanneer'), w, ctl(lijst, i));
+      s.append(r);
+    });
+    s.append(add('+ regel', () => lijst.unshift({ when: 'jaar', title: 'Titel', sub: 'Waar' })));
+    return s;
+  };
+  L.append(tijdlijn('Werkervaring', CV.werk), tijdlijn('Opleiding', CV.opleiding));
+  // software met niveau (balkje). Niveau 0 = geen balkje.
+  const sw = el('section'); sw.append(el('h2', null, 'Software'));
+  const sks = el('div', 'skills');
+  CV.software.forEach((s, i) => {
+    const r = el('div', 'sk');
+    r.append(ed('span', null, s, 'n', 'programma'));
+    if (EDIT) {
+      const dots = el('span', 'dots');
+      for (let n = 1; n <= 5; n++) { const b = el('button', n <= s.lvl ? 'on' : ''); b.type = 'button'; b.title = LV[n]; b.onclick = () => { s.lvl = s.lvl === n ? 0 : n; draw(); }; dots.append(b); }
+      r.append(dots, ctl(CV.software, i));
+    } else if (s.lvl) r.append(el('span', 'lv', LV[s.lvl]));
+    if (s.lvl) { const bar = el('div', 'bar'), f = el('i'); f.style.width = s.lvl * 20 + '%'; bar.append(f); r.append(bar); }
+    sks.append(r);
+  });
+  sw.append(sks, add('+ programma', () => CV.software.push({ n: 'Programma', lvl: 3 })));
+  const tl = el('section'); tl.append(el('h2', null, 'Talen'));
+  const dl = el('dl');
+  CV.talen.forEach((t, i) => { const dt = el('dt'); dt.append(ed('span', null, t, 'n', 'taal')); const dd = el('dd'); dd.append(ed('span', null, t, 'v', 'niveau'), ctl(CV.talen, i)); dd.style.position = 'relative'; dl.append(dt, dd); });
+  tl.append(dl, add('+ taal', () => CV.talen.push({ n: 'Taal', v: 'niveau' })));
+  const eg = el('section'); eg.append(el('h2', null, 'Eigenschappen'));
+  const ul = el('ul', 'tags');
+  CV.eigenschappen.forEach((t, i) => {
+    const li = el('li'), o = { v: t }, s = ed('span', null, o, 'v', 'eigenschap');
+    if (EDIT) s.oninput = () => { CV.eigenschappen[i] = s.textContent.trim(); };
+    li.append(s);
+    if (EDIT) { const x = el('button', 'x', '✕'); x.type = 'button'; x.onclick = () => { CV.eigenschappen.splice(i, 1); draw(); }; const c = el('span', 'ctl'); c.append(x); li.append(' ', c); }
+    ul.append(li);
+  });
+  eg.append(ul, add('+ eigenschap', () => CV.eigenschappen.push('nieuw')));
+  const vv = el('section'); vv.append(el('h2', null, 'Vervoer'), ed('p', 'txt', CV, 'vervoer', 'vervoer'));
+  R.append(sw, tl, eg, vv);
+  grid.append(L, R);
+  const ft = el('footer'); ft.append(ed('span', null, CV, 'voet', 'voettekst'));
+  m.append(back, h, grid, ft);
+}
+draw();
+
+// de laatste versie uit je Drive (bezoekers krijgen ze ook; de pagina toont intussen wat ze al had)
+(async () => {
+  if (!/^https:\/\/script\.google/.test(CV_SCRIPT)) return;
+  try {
+    const d = await fetch(CV_SCRIPT + '?cv=lees&t=' + Date.now()).then(r => r.json());
+    if (d && d.cv && d.cv.naam && !EDIT) { CV = d.cv; localStorage.setItem('cv-cache', JSON.stringify(CV)); draw(); }
+  } catch {}
+})();
+
+/* ---------- potloodje: enkel op toestellen waar je journal je scriptlink kent ---------- */
+const lockCfg = () => { try { const c = JSON.parse(localStorage.getItem('journal-lock')); return c && c.hash ? c : null; } catch { return null; } };
+const hasLink = () => !!(localStorage.getItem('journal-notes-url') || localStorage.getItem('journal-notes-enc'));
+if (hasLink()) document.getElementById('pen').hidden = false;
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = u8 => { let s = ''; u8.forEach(c => { s += String.fromCharCode(c); }); return btoa(s); };
+async function pbkdf(pw, salt, it, bits) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits', 'deriveKey']);
+  const p = { name: 'PBKDF2', hash: 'SHA-256', salt: b64d(salt), iterations: it };
+  return bits ? crypto.subtle.deriveBits(p, base, 256) : crypto.subtle.deriveKey(p, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+}
+let LINK = '';
+async function link() {   // je scriptlink, achter hetzelfde slot als je journal
+  if (LINK) return LINK;
+  const c = lockCfg(), id = c ? c.hash.slice(0, 16) : '';
+  let u = localStorage.getItem('journal-notes-url') || '';
+  try { if (!u) u = sessionStorage.getItem('fin-link') || ''; } catch {}
+  const trusted = c && localStorage.getItem('journal-trust-dev') === id;
+  let open = false; try { open = sessionStorage.getItem('journal-open') === id; } catch {}
+  if (c && !trusted && !open || !u) {
+    u = await new Promise(done => {
+      const g = el('div', 'gate'), f = el('form'), i = el('input'), b = el('button', null, 'Ontgrendelen'), msg = el('p');
+      i.type = 'password'; i.placeholder = 'Wachtwoord van je journal';
+      f.append(el('div', null, '🔒'), i, b, msg); g.append(f); document.body.append(g); i.focus();
+      g.onclick = e => { if (e.target === g) { g.remove(); done(''); } };
+      f.onsubmit = async e => {
+        e.preventDefault();
+        if (!c) { g.remove(); done(u); return; }
+        const h = b64e(new Uint8Array(await pbkdf(i.value, c.salt, c.it, true)));
+        if (h !== c.hash) { msg.textContent = 'Fout wachtwoord.'; return; }
+        let x = u;
+        try { const en = JSON.parse(localStorage.getItem('journal-notes-enc')); if (en) x = new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(en.iv) }, await pbkdf(i.value, c.salt2, c.it), b64d(en.ct))); } catch {}
+        try { sessionStorage.setItem('journal-open', id); } catch {}
+        g.remove(); done(x);
+      };
+    });
+  }
+  return (LINK = u);
+}
+function setEdit(on) {
+  EDIT = on; document.body.classList.toggle('edit', on); draw();
+  document.getElementById('estat').textContent = 'Tik op een tekst om hem aan te passen';
+}
+document.getElementById('pen').onclick = async () => {
+  const u = await link(); if (!u) return;
+  BACKUP = JSON.stringify(CV); setEdit(true);
+};
+document.getElementById('ecancel').onclick = () => { CV = JSON.parse(BACKUP); setEdit(false); };
+document.getElementById('esave').onclick = async () => {
+  const st = document.getElementById('estat'), b = document.getElementById('esave');
+  document.activeElement && document.activeElement.blur();
+  CV.eigenschappen = CV.eigenschappen.filter(Boolean);
+  b.disabled = true; st.textContent = 'Bewaren…';
+  try {
+    const u = await link();
+    const d = await fetch(u + (u.includes('?') ? '&' : '?') + 'cv=bewaar', { method: 'POST', body: JSON.stringify({ cv: CV }) }).then(r => r.json());
+    if (!d || !d.ok) throw new Error(d && (d.fout || d.error) || 'onbekend');
+    localStorage.setItem('cv-cache', JSON.stringify(CV));
+    setEdit(false);
+  } catch (e) { st.textContent = 'Niet bewaard: ' + e.message; }
+  b.disabled = false;
+};
 </script>
 </body>
 </html>
