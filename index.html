@@ -30,15 +30,25 @@
   @media (max-width: 480px) { .item { grid-template-columns: 1fr; } }
   .skills { display: flex; flex-direction: column; gap: 9px; }
   .sk { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 3px 10px; font-size: 15px; position: relative; }
-  .sk .bar { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: rgba(0,0,0,.07); overflow: hidden; }
-  .sk .bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
-  .sk .lv { font-size: 12px; color: var(--muted); }
+  :root { --sk1: #6fa8ff; --sk2: #2563eb; }
+  .sk .bar { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; height: 8px; }
+  .sk .bar i { display: block; border-radius: 3px; background: rgba(37,99,235,.1); position: relative; overflow: hidden; }
+  .sk .bar i::after { content: ''; position: absolute; inset: 0; border-radius: 3px; background: linear-gradient(90deg, var(--sk1), var(--sk2)); transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.2,.8,.2,1); transition-delay: calc(var(--d, 0) * 90ms + var(--row, 0) * 70ms); }
+  .sk .bar i.f.in::after { transform: scaleX(1); }
+  .sk .bar i.f.top { overflow: visible; }
+  .sk .bar i.f.top::after { box-shadow: 0 0 10px rgba(37,99,235,.55); }
+  .sk .lv { font-size: 12px; color: #2563eb; font-weight: 600; opacity: 0; transform: translateX(-4px); transition: opacity .4s, transform .4s; transition-delay: calc(var(--row, 0) * 70ms + .3s); }
+  .sk.in .lv { opacity: 1; transform: none; }
+  .sk { transition: transform .2s; }
+  .sk:hover { transform: translateX(3px); }
+  .sk:hover .bar i.f::after { filter: brightness(1.12); }
+  @media (prefers-reduced-motion: reduce) { .sk .bar i::after, .sk .lv { transition: none; } }
   .dots { display: inline-flex; gap: 3px; }
   body.edit .sk { grid-template-columns: 1fr auto auto; }
   .sk .rowctl, dd .rowctl { position: static; }
   body.edit dd { display: flex; justify-content: space-between; gap: 8px; }
-  .dots button { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--accent); background: transparent; padding: 0; cursor: pointer; }
-  .dots button.on { background: var(--accent); }
+  .dots button { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid #2563eb; background: transparent; padding: 0; cursor: pointer; }
+  .dots button.on { background: #2563eb; }
   ul.tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
   ul.tags li { background: rgba(0,0,0,.05); border-radius: 99px; padding: 4px 11px; font-size: 14px; position: relative; }
   dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 15px; }
@@ -154,7 +164,12 @@ function draw() {
       for (let n = 1; n <= 5; n++) { const b = el('button', n <= s.lvl ? 'on' : ''); b.type = 'button'; b.title = LV[n]; b.onclick = () => { s.lvl = s.lvl === n ? 0 : n; draw(); }; dots.append(b); }
       r.append(dots, ctl(CV.software, i));
     } else if (s.lvl) r.append(el('span', 'lv', LV[s.lvl]));
-    if (s.lvl) { const bar = el('div', 'bar'), f = el('i'); f.style.width = s.lvl * 20 + '%'; bar.append(f); r.append(bar); }
+    if (s.lvl) {   // 5 blokjes in het blauw, die zich vullen als je erheen scrolt
+      r.style.setProperty('--row', i); r.title = LV[s.lvl];
+      const bar = el('div', 'bar');
+      for (let n = 1; n <= 5; n++) { const b = el('i', n <= s.lvl ? 'f' + (n === s.lvl && s.lvl === 5 ? ' top' : '') : ''); b.style.setProperty('--d', n - 1); bar.append(b); }
+      r.append(bar);
+    }
     sks.append(r);
   });
   sw.append(sks, add('+ programma', () => CV.software.push({ n: 'Programma', lvl: 3 })));
@@ -177,6 +192,11 @@ function draw() {
   grid.append(L, R);
   const ft = el('footer'); ft.append(ed('span', null, CV, 'voet', 'voettekst'));
   m.append(back, h, grid, ft);
+  // balkjes laten vollopen zodra ze in beeld komen (meteen in bewerkmodus)
+  const rows = m.querySelectorAll('.sk');
+  const fill = r => { r.classList.add('in'); r.querySelectorAll('.bar i.f').forEach(x => x.classList.add('in')); };
+  if (EDIT || !('IntersectionObserver' in window)) rows.forEach(fill);
+  else { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { fill(e.target); io.unobserve(e.target); } }), { threshold: .4 }); rows.forEach(r => io.observe(r)); }
 }
 draw();
 
